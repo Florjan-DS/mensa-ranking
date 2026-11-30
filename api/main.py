@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from routers import health
+from routers import health, dishes
 
 app = FastAPI(
     title="Mensa Ranking API",
@@ -8,3 +8,4 @@ app = FastAPI(
 )
 
 app.include_router(health.router)
+app.include_router(dishes.router)
