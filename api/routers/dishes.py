@@ -13,6 +13,7 @@ router = APIRouter(prefix="/dishes", tags=["dishes"])
 def list_dishes(
     diet: Annotated[Diet | None, Query(description="Filter by diet")] = None,
 ):
+    """Return all dishes, optionally filtered by diet."""
     with connect() as conn:
         if diet:
             return conn.execute(
@@ -23,6 +24,7 @@ def list_dishes(
 
 @router.get("/{dish_id}", response_model=Dish)
 def get_dish(dish_id: int):
+    """Return one dish by its id."""
     with connect() as conn:
         dish = conn.execute(
             "SELECT * FROM dishes WHERE id = %s", (dish_id,)
@@ -34,6 +36,7 @@ def get_dish(dish_id: int):
 
 @router.post("", response_model=Dish, status_code=201)
 def create_dish(dish: DishCreate):
+    """Create a new dish."""
     try:
         with connect() as conn:
             return conn.execute(
