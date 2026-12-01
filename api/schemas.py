@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -27,3 +27,23 @@ class MenuEntryCreate(BaseModel):
 
 class MenuEntry(MenuEntryCreate):
     id: int
+    
+class UserCreate(BaseModel):
+    username: str = Field(min_length=1)
+    password: str = Field(min_length=8)
+
+
+class User(BaseModel):
+    id: int
+    username: str
+
+
+class RatingCreate(BaseModel):
+    user_id: int
+    stars: int = Field(ge=1, le=10)
+
+
+class Rating(RatingCreate):
+    id: int
+    dish_id: int
+    created_at: datetime
