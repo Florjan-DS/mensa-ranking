@@ -4,30 +4,41 @@ import psycopg
 from fastapi import APIRouter, HTTPException, Query
 
 from database import connect
-from schemas import Diet, Dish, DishCreate
+from schemas import Diet, Dish, DishCreate, DishWithRating
 
 router = APIRouter(prefix="/dishes", tags=["dishes"])
 
+DISHES_WITH_RATINGS = (
+    "SELECT dishes.*, ROUND(AVG(ratings.stars), 1) AS avg_stars, "
+    "COUNT(ratings.id) AS rating_count "
+    "FROM dishes LEFT JOIN ratings ON ratings.dish_id = dishes.id "
+)
 
-@router.get("", response_model=list[Dish])
+
+@router.get("", response_model=list[DishWithRating])
 def list_dishes(
     diet: Annotated[Diet | None, Query(description="Filter by diet")] = None,
 ):
-    """Return all dishes, optionally filtered by diet."""
+    """Return all dishes with their rating summary, optionally filtered by diet."""
     with connect() as conn:
         if diet:
             return conn.execute(
-                "SELECT * FROM dishes WHERE diet = %s ORDER BY name", (diet,)
+                DISHES_WITH_RATINGS
+                + "WHERE dishes.diet = %s GROUP BY dishes.id ORDER BY dishes.name",
+                (diet,),
             ).fetchall()
-        return conn.execute("SELECT * FROM dishes ORDER BY name").fetchall()
+        return conn.execute(
+            DISHES_WITH_RATINGS + "GROUP BY dishes.id ORDER BY dishes.name"
+        ).fetchall()
 
 
-@router.get("/{dish_id}", response_model=Dish)
+@router.get("/{dish_id}", response_model=DishWithRating)
 def get_dish(dish_id: int):
-    """Return one dish by its id."""
+    """Return one dish with its rating summary."""
     with connect() as conn:
         dish = conn.execute(
-            "SELECT * FROM dishes WHERE id = %s", (dish_id,)
+            DISHES_WITH_RATINGS + "WHERE dishes.id = %s GROUP BY dishes.id",
+            (dish_id,),
         ).fetchone()
     if dish is None:
         raise HTTPException(status_code=404, detail="Dish not found")
