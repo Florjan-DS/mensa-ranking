@@ -11,7 +11,7 @@ MENU_CSV = "data/menu.csv"
 
 def read_csv(path):
     """Return all rows of a CSV file as dicts."""
-    with open(path, encoding="utf-8") as csv_file:
+    with open(path) as csv_file:
         return list(csv.DictReader(csv_file))
 
 
